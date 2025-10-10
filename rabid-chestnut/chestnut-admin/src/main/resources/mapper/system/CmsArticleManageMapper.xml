@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chestnut.system.mapper.CmsArticleManageMapper">
+
+    <!-- 基础查询 -->
+    <select id="selectById" resultType="com.chestnut.system.domain.CmsArticleManage">
+        SELECT * FROM cms_article_manage WHERE id = #{id}
+    </select>
+
+    <select id="selectList" resultType="com.chestnut.system.domain.CmsArticleManage">
+        SELECT * FROM cms_article_manage
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="category != null and category != ''">
+                AND category LIKE CONCAT('%', #{category}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insert" parameterType="com.chestnut.system.domain.CmsArticleManage" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cms_article_manage (title, content, status, category, content_id, catalog_id, site_id, catalog_ancestors, top_catalog, generate_shtml, generate_index, create_time, update_time)
+        VALUES (#{title}, #{content}, #{status}, #{category}, #{contentId}, #{catalogId}, #{siteId}, #{catalogAncestors}, #{topCatalog}, #{generateShtml}, #{generateIndex}, #{createTime}, NOW())
+    </insert>
+
+    <!-- 修改 -->
+    <update id="updateById" parameterType="com.chestnut.system.domain.CmsArticleManage">
+        UPDATE cms_article_manage
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="contentId != null">content_id = #{contentId},</if>
+            <if test="catalogId != null">catalog_id = #{catalogId},</if>
+            <if test="siteId != null">site_id = #{siteId},</if>
+            <if test="catalogAncestors != null">catalog_ancestors = #{catalogAncestors},</if>
+            <if test="topCatalog != null">top_catalog = #{topCatalog},</if>
+            <if test="generateShtml != null">generate_shtml = #{generateShtml},</if>
+            <if test="generateIndex != null">generate_index = #{generateIndex},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteById">
+        DELETE FROM cms_article_manage WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteBatchIds">
+        DELETE FROM cms_article_manage WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 批量更新状态 -->
+    <update id="updateBatchStatus">
+        UPDATE cms_article_manage
+        SET status = #{status}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper> 

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chestnut.system.mapper.CmsArticleManageMapper">
+    
+    <resultMap type="CmsArticleManage" id="CmsArticleManageResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="content"    column="content"    />
+        <result property="status"    column="status"    />
+        <result property="category"    column="category"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="contentId" column="content_id" />
+    </resultMap>
+
+    <sql id="selectCmsArticleManageVo">
+        select id, title, content, status, category, create_time, update_time, content_id from cms_article_manage
+    </sql>
+
+    <select id="selectCmsArticleManageList" parameterType="CmsArticleManage" resultMap="CmsArticleManageResult">
+        <include refid="selectCmsArticleManageVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="category != null  and category != ''"> and category = #{category}</if>
+        </where>
+    </select>
+    
+    <select id="selectCmsArticleManageById" parameterType="Long" resultMap="CmsArticleManageResult">
+        <include refid="selectCmsArticleManageVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCmsArticleManage" parameterType="CmsArticleManage" useGeneratedKeys="true" keyProperty="id">
+        insert into cms_article_manage
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null">content,</if>
+            <if test="status != null">status,</if>
+            <if test="category != null">category,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="status != null">#{status},</if>
+            <if test="category != null">#{category},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCmsArticleManage" parameterType="CmsArticleManage">
+        update cms_article_manage
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCmsArticleManageById" parameterType="Long">
+        delete from cms_article_manage where id = #{id}
+    </delete>
+
+    <delete id="deleteCmsArticleManageByIds" parameterType="String">
+        delete from cms_article_manage where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
